@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KALI — AI Calisthenics Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f2ed;
+    --accent: #c8f542;
+    --accent2: #ff5733;
+    --gray: #1a1a1a;
+    --gray2: #2a2a2a;
+    --gray3: #3a3a3a;
+    --muted: #888;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px;
+    border-bottom: 1px solid #1f1f1f;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo { font-family: var(--font-display); font-size: 28px; letter-spacing: 2px; color: var(--accent); }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 13px; letter-spacing: 0.5px; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--accent); color: var(--black); border: none;
+    padding: 9px 20px; border-radius: 4px; font-family: var(--font-body);
+    font-size: 13px; font-weight: 500; cursor: pointer; letter-spacing: 0.3px;
+    transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 120px 40px 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(200,245,66,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(255,87,51,0.05) 0%, transparent 50%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; z-index: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 700px; }
+  .hero-tag {
+    display: inline-block; background: rgba(200,245,66,0.12); color: var(--accent);
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 2px; border: 1px solid rgba(200,245,66,0.2);
+    margin-bottom: 28px;
+  }
+  .hero h1 {
+    font-family: var(--font-display); font-size: clamp(72px, 12vw, 130px);
+    line-height: 0.9; letter-spacing: 2px; margin-bottom: 28px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 17px; color: #aaa; max-width: 480px; line-height: 1.7; margin-bottom: 40px;
+  }
+  .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--accent); color: var(--black); border: none;
+    padding: 14px 32px; border-radius: 4px; font-family: var(--font-body);
+    font-size: 14px; font-weight: 500; cursor: pointer; letter-spacing: 0.3px;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent; color: var(--white); border: 1px solid var(--gray3);
+    padding: 14px 32px; border-radius: 4px; font-family: var(--font-body);
+    font-size: 14px; cursor: pointer; letter-spacing: 0.3px;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--muted); transform: translateY(-1px); }
+  .hero-stats {
+    position: absolute; right: 40px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 24px; z-index: 1;
+  }
+  .hero-stat { text-align: right; }
+  .hero-stat-num { font-family: var(--font-display); font-size: 42px; color: var(--accent); letter-spacing: 1px; }
+  .hero-stat-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* SECTION COMMON */
+  section { padding: 100px 40px; }
+  .section-label {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: var(--font-display); font-size: clamp(40px, 6vw, 72px);
+    line-height: 1; letter-spacing: 1px; margin-bottom: 20px;
+  }
+  .section-sub { font-size: 16px; color: var(--muted); max-width: 520px; line-height: 1.7; }
+
+  /* LEVELS */
+  .levels-section { background: var(--gray); }
+  .levels-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 60px;
+  }
+  .level-card {
+    background: var(--black); padding: 40px 32px; cursor: pointer;
+    transition: background 0.2s; position: relative; overflow: hidden;
+  }
+  .level-card:hover { background: #111; }
+  .level-card.active { background: #111; }
+  .level-card.active::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent);
+  }
+  .level-num {
+    font-family: var(--font-display); font-size: 80px; color: #1a1a1a;
+    position: absolute; top: 20px; right: 20px; line-height: 1;
+    transition: color 0.2s;
+  }
+  .level-card.active .level-num, .level-card:hover .level-num { color: #222; }
+  .level-icon { font-size: 28px; margin-bottom: 16px; }
+  .level-name {
+    font-family: var(--font-display); font-size: 32px; letter-spacing: 1px; margin-bottom: 8px;
+  }
+  .level-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .level-skills { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .skill-tag {
+    font-size: 11px; padding: 4px 10px; border-radius: 2px;
+    background: var(--gray2); color: var(--muted); letter-spacing: 0.3px;
+  }
+  .level-card.active .skill-tag { background: rgba(200,245,66,0.1); color: var(--accent); }
+
+  /* GENERATOR */
+  .generator-section { background: var(--black); }
+  .generator-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 60px; align-items: start; }
+  .gen-form { display: flex; flex-direction: column; gap: 32px; }
+  .form-group {}
+  .form-group-label {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .option-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .opt-btn {
+    padding: 14px 16px; background: var(--gray); border: 1px solid transparent;
+    border-radius: 4px; color: var(--muted); font-family: var(--font-body);
+    font-size: 13px; cursor: pointer; text-align: left; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .opt-btn:hover { background: var(--gray2); color: var(--white); }
+  .opt-btn.selected {
+    background: rgba(200,245,66,0.08); border-color: var(--accent);
+    color: var(--accent);
+  }
+  .opt-icon { font-size: 16px; width: 20px; text-align: center; }
+  .gen-submit {
+    background: var(--accent); color: var(--black); border: none;
+    padding: 16px 32px; border-radius: 4px; font-family: var(--font-display);
+    font-size: 22px; letter-spacing: 2px; cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s; width: 100%;
+    margin-top: 8px;
+  }
+  .gen-submit:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* WORKOUT OUTPUT */
+  .workout-output { min-height: 300px; }
+  .workout-placeholder {
+    border: 1px dashed var(--gray3); border-radius: 8px;
+    padding: 60px 40px; text-align: center; color: var(--muted);
+  }
+  .workout-placeholder-icon {
+    font-family: var(--font-display); font-size: 48px; color: var(--gray3);
+    margin-bottom: 16px; letter-spacing: 2px;
+  }
+  .workout-result { display: none; }
+  .workout-result.visible { display: block; }
+  .workout-header-bar {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--gray2);
+  }
+  .workout-title-main { font-family: var(--font-display); font-size: 36px; letter-spacing: 1px; }
+  .workout-title-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .workout-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px; padding: 5px 12px; border-radius: 2px; letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-level-beginner { background: rgba(30,200,100,0.12); color: #3de394; }
+  .badge-level-intermediate { background: rgba(255,180,0,0.12); color: #ffba00; }
+  .badge-level-advanced { background: rgba(255,87,51,0.12); color: var(--accent2); }
+  .exercise-list { display: flex; flex-direction: column; gap: 2px; }
+  .ex-item {
+    background: var(--gray); padding: 18px 20px;
+    display: grid; grid-template-columns: 32px 1fr auto;
+    gap: 16px; align-items: center; transition: background 0.15s;
+    border-radius: 4px;
+  }
+  .ex-item:hover { background: var(--gray2); }
+  .ex-num { font-family: var(--font-display); font-size: 20px; color: var(--gray3); }
+  .ex-name { font-size: 14px; font-weight: 500; color: var(--white); }
+  .ex-cue { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .ex-sets-info { text-align: right; }
+  .ex-sets-val { font-family: var(--font-display); font-size: 20px; color: var(--accent); }
+  .ex-rest-val { font-size: 11px; color: var(--muted); }
+  .ai-insight-box {
+    margin-top: 20px; padding: 20px; background: rgba(200,245,66,0.05);
+    border: 1px solid rgba(200,245,66,0.15); border-radius: 4px;
+  }
+  .ai-insight-label {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .ai-insight-text { font-size: 13px; color: #ccc; line-height: 1.6; }
+  .progression-bar-wrap { margin-top: 20px; }
+  .prog-label { font-size: 11px; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.5px; }
+  .prog-bar { height: 3px; background: var(--gray2); border-radius: 2px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 1s ease; }
+  .week-tabs { display: flex; gap: 4px; margin-top: 20px; }
+  .week-tab {
+    flex: 1; padding: 8px; background: var(--gray); border: none; border-radius: 3px;
+    color: var(--muted); font-family: var(--font-body); font-size: 12px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .week-tab.active { background: rgba(200,245,66,0.1); color: var(--accent); }
+
+  /* SKILLS TREE */
+  .skills-section { background: var(--gray); }
+  .skills-tree-wrap { margin-top: 60px; overflow-x: auto; }
+  .skills-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; min-width: 800px; }
+  .skill-col { display: flex; flex-direction: column; gap: 12px; }
+  .skill-col-label {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+    padding-bottom: 8px; border-bottom: 1px solid var(--gray2); text-align: center;
+  }
+  .skill-node {
+    background: var(--black); border: 1px solid var(--gray3); border-radius: 6px;
+    padding: 14px 12px; text-align: center; cursor: pointer;
+    transition: all 0.15s; position: relative;
+  }
+  .skill-node:hover { border-color: var(--muted); }
+  .skill-node.unlocked { border-color: var(--accent); background: rgba(200,245,66,0.05); }
+  .skill-node.locked { opacity: 0.4; cursor: default; }
+  .skill-node.locked:hover { border-color: var(--gray3); }
+  .skill-node-name { font-size: 12px; font-weight: 500; margin-top: 6px; line-height: 1.3; }
+  .skill-node-level { font-size: 10px; color: var(--muted); margin-top: 3px; }
+  .skill-node.unlocked .skill-node-level { color: var(--accent); }
+  .skill-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--gray3);
+    margin: 0 auto 6px;
+  }
+  .skill-node.unlocked .skill-dot { background: var(--accent); }
+
+  /* PRICING */
+  .pricing-section { background: var(--black); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 60px; }
+  .price-card { background: var(--gray); padding: 40px 32px; position: relative; }
+  .price-card.featured { background: var(--white); color: var(--black); }
+  .price-tag-label {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .price-card.featured .price-tag-label { color: #666; }
+  .price-name { font-family: var(--font-display); font-size: 36px; letter-spacing: 1px; margin-bottom: 8px; }
+  .price-amount { font-family: var(--font-display); font-size: 64px; letter-spacing: -1px; line-height: 1; }
+  .price-period { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+  .price-card.featured .price-period { color: #666; }
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+  .price-features li { font-size: 13px; display: flex; align-items: center; gap: 10px; }
+  .feat-check { width: 16px; height: 16px; border-radius: 50%; background: rgba(200,245,66,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .price-card.featured .feat-check { background: rgba(0,0,0,0.08); }
+  .feat-check-mark { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .price-card.featured .feat-check-mark { background: var(--black); }
+  .price-btn {
+    width: 100%; padding: 14px; border-radius: 4px; font-family: var(--font-display);
+    font-size: 18px; letter-spacing: 1px; cursor: pointer; transition: opacity 0.2s;
+    border: 1px solid var(--gray3); background: transparent; color: var(--white);
+  }
+  .price-card.featured .price-btn {
+    background: var(--black); color: var(--white); border-color: transparent;
+  }
+  .price-btn:hover { opacity: 0.8; }
+  .featured-badge {
+    position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: var(--black); font-size: 10px; letter-spacing: 1px;
+    text-transform: uppercase; padding: 4px 14px; border-radius: 0 0 4px 4px;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--gray); padding: 60px 40px 40px; border-top: 1px solid var(--gray2);
+  }
+  .footer-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 48px; }
+  .footer-logo { font-family: var(--font-display); font-size: 40px; color: var(--accent); letter-spacing: 2px; }
+  .footer-tagline { font-size: 13px; color: var(--muted); margin-top: 8px; max-width: 280px; }
+  .footer-links { display: flex; gap: 48px; }
+  .footer-col-title { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+  .footer-col a { display: block; font-size: 13px; color: #666; text-decoration: none; margin-bottom: 10px; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--white); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid var(--gray2); }
+  .footer-copy { font-size: 12px; color: #444; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { animation: fadeUp 0.6s ease forwards; }
+  .fade-up-2 { animation: fadeUp 0.6s 0.1s ease forwards; opacity: 0; }
+  .fade-up-3 { animation: fadeUp 0.6s 0.2s ease forwards; opacity: 0; }
+
+  /* LOADING STATE */
+  .generating { display: none; text-align: center; padding: 60px; }
+  .generating.visible { display: block; }
+  .gen-spinner {
+    font-family: var(--font-display); font-size: 48px; color: var(--accent);
+    letter-spacing: 4px; animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .gen-status { font-size: 13px; color: var(--muted); margin-top: 16px; letter-spacing: 1px; }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .hero { padding: 100px 20px 60px; }
+    .hero-stats { display: none; }
+    section { padding: 70px 20px; }
+    .levels-grid, .pricing-grid { grid-template-columns: 1fr; }
+    .generator-layout { grid-template-columns: 1fr; }
+    .skills-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">KALI</div>
+  <div class="nav-links">
+    <a href="#levels">Levels</a>
+    <a href="#generator">Generator</a>
+    <a href="#skills">Skills</a>
+    <a href="#pricing">Pricing</a>
+  </div>
+  <button class="nav-cta">Start free</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag fade-up">AI-powered calisthenics coaching</div>
+    <h1 class="fade-up-2">BUILD<br><span>BODY</span><br>WEIGHT</h1>
+    <p class="fade-up-3">Your AI coach that generates personalized calisthenics workouts, tracks your skill progression, and evolves with you — from first push-up to full planche.</p>
+    <div class="hero-btns fade-up-3">
+      <button class="btn-primary" onclick="document.getElementById('generator').scrollIntoView({behavior:'smooth'})">Generate my workout</button>
+      <button class="btn-secondary" onclick="document.getElementById('skills').scrollIntoView({behavior:'smooth'})">View skill tree</button>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num">12K+</div>
+      <div class="hero-stat-label">Athletes</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">340+</div>
+      <div class="hero-stat-label">Exercises</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">6</div>
+      <div class="hero-stat-label">Skill paths</div>
+    </div>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section class="levels-section" id="levels">
+  <div class="section-label">Your starting point</div>
+  <div class="section-title">Choose your level</div>
+  <p class="section-sub">KALI meets you exactly where you are and builds the path forward.</p>
+  <div class="levels-grid">
+    <div class="level-card active" onclick="selectLevel('beginner', this)">
+      <div class="level-num">01</div>
+      <div class="level-name">Beginner</div>
+      <div class="level-desc">New to calisthenics or building consistency. Less than 6 months of training.</div>
+      <div class="level-skills">
+        <span class="skill-tag">Push-ups</span>
+        <span class="skill-tag">Squats</span>
+        <span class="skill-tag">Dead hang</span>
+        <span class="skill-tag">Planks</span>
+      </div>
+    </div>
+    <div class="level-card" onclick="selectLevel('intermediate', this)">
+      <div class="level-num">02</div>
+      <div class="level-name">Intermediate</div>
+      <div class="level-desc">Consistent training for 6–18 months. Can do 10+ pull-ups and 20+ push-ups.</div>
+      <div class="level-skills">
+        <span class="skill-tag">Muscle up prep</span>
+        <span class="skill-tag">Pistol squat</span>
+        <span class="skill-tag">L-sit</span>
+        <span class="skill-tag">Dips</span>
+      </div>
+    </div>
+    <div class="level-card" onclick="selectLevel('advanced', this)">
+      <div class="level-num">03</div>
+      <div class="level-name">Advanced</div>
+      <div class="level-desc">18+ months of focused training. Working toward elite skills like planche and front lever.</div>
+      <div class="level-skills">
+        <span class="skill-tag">Planche</span>
+        <span class="skill-tag">Front lever</span>
+        <span class="skill-tag">Muscle up</span>
+        <span class="skill-tag">Handstand</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GENERATOR -->
+<section class="generator-section" id="generator">
+  <div class="section-label">AI workout builder</div>
+  <div class="section-title">Generate your program</div>
+  <p class="section-sub">Answer 4 questions. Get a workout built for your body, your goals, and your time.</p>
+
+  <div class="generator-layout">
+    <div class="gen-form">
+      <div class="form-group">
+        <div class="form-group-label">Your level</div>
+        <div class="option-grid">
+          <button class="opt-btn selected" onclick="pick('level','beginner',this)"><span class="opt-icon">🌱</span>Beginner</button>
+          <button class="opt-btn" onclick="pick('level','intermediate',this)"><span class="opt-icon">⚡</span>Intermediate</button>
+          <button class="opt-btn" onclick="pick('level','advanced',this)"><span class="opt-icon">🔥</span>Advanced</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-group-label">Training goal</div>
+        <div class="option-grid">
+          <button class="opt-btn selected" onclick="pick('goal','strength',this)"><span class="opt-icon">💪</span>Strength</button>
+          <button class="opt-btn" onclick="pick('goal','muscle',this)"><span class="opt-icon">📈</span>Build muscle</button>
+          <button class="opt-btn" onclick="pick('goal','skills',this)"><span class="opt-icon">🎯</span>Learn skills</button>
+          <button class="opt-btn" onclick="pick('goal','endurance',this)"><span class="opt-icon">🏃</span>Endurance</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-group-label">Session length</div>
+        <div class="option-grid">
+          <button class="opt-btn" onclick="pick('time','20',this)"><span class="opt-icon">⏱</span>20 min</button>
+          <button class="opt-btn selected" onclick="pick('time','40',this)"><span class="opt-icon">⏱</span>40 min</button>
+          <button class="opt-btn" onclick="pick('time','60',this)"><span class="opt-icon">⏱</span>60 min</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-group-label">Focus area</div>
+        <div class="option-grid">
+          <button class="opt-btn" onclick="pick('focus','push',this)"><span class="opt-icon">👆</span>Push</button>
+          <button class="opt-btn" onclick="pick('focus','pull',this)"><span class="opt-icon">👇</span>Pull</button>
+          <button class="opt-btn" onclick="pick('focus','legs',this)"><span class="opt-icon">🦵</span>Legs</button>
+          <button class="opt-btn selected" onclick="pick('focus','full',this)"><span class="opt-icon">🏋</span>Full body</button>
+        </div>
+      </div>
+      <button class="gen-submit" onclick="generate()">GENERATE WORKOUT</button>
+    </div>
+
+    <div class="workout-output" id="workout-output">
+      <div class="workout-placeholder" id="placeholder">
+        <div class="workout-placeholder-icon">KALI</div>
+        <div style="font-size:14px;color:#555;">Set your preferences and hit generate</div>
+      </div>
+      <div class="generating" id="generating">
+        <div class="gen-spinner">BUILDING</div>
+        <div class="gen-status">Analyzing your profile...</div>
+      </div>
+      <div class="workout-result" id="workout-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILL TREE -->
+<section class="skills-section" id="skills">
+  <div class="section-label">Skill progression</div>
+  <div class="section-title">Your skill tree</div>
+  <p class="section-sub">Every skill unlocks the next. Train the progressions and watch yourself level up.</p>
+  <div class="skills-tree-wrap">
+    <div class="skills-grid" id="skills-grid"></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing">
+  <div class="section-label">Simple pricing</div>
+  <div class="section-title">Start free. Go pro.</div>
+  <p class="section-sub">No gym required. No equipment needed. Just your body and KALI.</p>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-tag-label">For beginners</div>
+      <div class="price-name">Free</div>
+      <div class="price-amount">$0</div>
+      <div class="price-period">forever</div>
+      <ul class="price-features">
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>AI workout generator</li>
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>3 workouts per week</li>
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>Basic skill tree</li>
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>Progress logging</li>
+      </ul>
+      <button class="price-btn">Get started</button>
+    </div>
+    <div class="price-card featured">
+      <div class="featured-badge">Most popular</div>
+      <div class="price-tag-label">For serious athletes</div>
+      <div class="price-name">Pro</div>
+      <div class="price-amount">$9</div>
+      <div class="price-period">per month</div>
+      <ul class="price-features">
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>Everything in Free</li>
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>Unlimited AI workouts</li>
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>12-week programs</li>
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>Full skill tree + video guides</li>
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>AI form analysis (video)</li>
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>Progress analytics</li>
+      </ul>
+      <button class="price-btn">Start 7-day trial</button>
+    </div>
+    <div class="price-card">
+      <div class="price-tag-label">For coaches</div>
+      <div class="price-name">Coach</div>
+      <div class="price-amount">$29</div>
+      <div class="price-period">per month</div>
+      <ul class="price-features">
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>Everything in Pro</li>
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>Manage up to 20 clients</li>
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>Custom program builder</li>
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>Client progress dashboard</li>
+        <li><div class="feat-check"><div class="feat-check-mark"></div></div>White-label option</li>
+      </ul>
+      <button class="price-btn">Contact us</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">KALI</div>
+      <div class="footer-tagline">The AI calisthenics coach that grows with you, from first rep to elite skills.</div>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <div class="footer-col-title">Product</div>
+        <a href="#">Workout generator</a>
+        <a href="#">Skill tree</a>
+        <a href="#">Progress tracking</a>
+        <a href="#">Form analysis</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Company</div>
+        <a href="#">About</a>
+        <a href="#">Blog</a>
+        <a href="#">Careers</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 KALI. All rights reserved.</div>
+    <div style="font-size:12px;color:#444;">Privacy · Terms</div>
+  </div>
+</footer>
+
+<script>
+const state = { level: 'beginner', goal: 'strength', time: '40', focus: 'full' };
+
+function selectLevel(lvl, el) {
+  document.querySelectorAll('.level-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  state.level = lvl;
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    if (b.textContent.trim().toLowerCase().includes(lvl)) {
+      const parent = b.closest('.form-group');
+      if (parent && parent.querySelector('.form-group-label').textContent === 'Your level') {
+        parent.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+      }
+    }
+  });
+}
+
+function pick(key, val, el) {
+  state[key] = val;
+  const group = el.closest('.option-grid');
+  group.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+const workouts = {
+  push: {
+    beginner: [
+      { name: 'Incline push-ups', sets: '3×12', rest: '60s', cue: 'Hands elevated — builds the pattern safely' },
+      { name: 'Knee push-ups', sets: '3×15', rest: '60s', cue: 'Full range, chest grazes the floor' },
+      { name: 'Pike push-ups', sets: '3×10', rest: '90s', cue: 'Hips high — shoulder press pattern' },
+      { name: 'Diamond push-ups', sets: '3×8', rest: '60s', cue: 'Hands together, elbows track back' },
+      { name: 'Chair dips', sets: '3×12', rest: '60s', cue: 'Elbows back, lower to 90 degrees' },
+    ],
+    intermediate: [
+      { name: 'Standard push-ups', sets: '4×20', rest: '60s', cue: 'Explosive up, slow 3s down' },
+      { name: 'Wide push-ups', sets: '3×15', rest: '60s', cue: 'Wider grip — more chest activation' },
+      { name: 'Elevated pike push-ups', sets: '4×12', rest: '90s', cue: 'Feet on chair, more vertical press angle' },
+      { name: 'Ring push-ups', sets: '3×12', rest: '90s', cue: 'Turn rings out at top — full chest squeeze' },
+      { name: 'Pseudo planche holds', sets: '4×20s', rest: '2min', cue: 'Lean forward — future planche prep' },
+    ],
+    advanced: [
+      { name: 'Archer push-ups', sets: '4×8ea', rest: '90s', cue: 'One arm nearly straight — full load shift' },
+      { name: 'Pseudo planche push-ups', sets: '4×8', rest: '2min', cue: 'Maximum forward lean — brutal shoulder work' },
+      { name: 'Ring push-ups (turned out)', sets: '4×12', rest: '90s', cue: 'Rings parallel at bottom, rotated at top' },
+      { name: 'Wall handstand hold', sets: '5×30s', rest: '2min', cue: 'Chest to wall — builds toward freestanding' },
+      { name: 'Handstand push-up negatives', sets: '4×5', rest: '3min', cue: 'Lower slow from top — 5 second descent' },
+    ],
+  },
+  pull: {
+    beginner: [
+      { name: 'Dead hang', sets: '3×20s', rest: '60s', cue: 'Engage shoulders — not just arms' },
+      { name: 'Scapular pulls', sets: '3×10', rest: '60s', cue: 'No arm bend — just shoulder blades' },
+      { name: 'Australian rows', sets: '3×12', rest: '60s', cue: 'Body straight, chest to bar' },
+      { name: 'Negative pull-ups', sets: '3×5', rest: '90s', cue: 'Jump up, lower in 5–8 slow seconds' },
+      { name: 'Resistance band pull-ups', sets: '3×8', rest: '90s', cue: 'Use lightest band you need' },
+    ],
+    intermediate: [
+      { name: 'Pull-ups', sets: '4×10', rest: '90s', cue: 'Dead hang start — full range every rep' },
+      { name: 'Chin-ups', sets: '3×12', rest: '90s', cue: 'Supinated grip — bicep emphasis' },
+      { name: 'Commando pull-ups', sets: '3×8', rest: '90s', cue: 'Alternate sides, hands in line' },
+      { name: 'L-sit pull-ups', sets: '3×6', rest: '2min', cue: 'Legs parallel to floor the whole set' },
+      { name: 'Typewriter pull-ups', sets: '3×4', rest: '2min', cue: 'Slide left and right at the top' },
+    ],
+    advanced: [
+      { name: 'Weighted pull-ups', sets: '5×5', rest: '3min', cue: 'Add 15–25% bodyweight — slow and strong' },
+      { name: 'Archer pull-ups', sets: '4×5ea', rest: '2min', cue: 'One arm extended, other does work' },
+      { name: 'Muscle up negatives', sets: '4×4', rest: '3min', cue: 'Jump to top, lower through transition slow' },
+      { name: 'Front lever tuck holds', sets: '4×20s', rest: '2min', cue: 'Hips up, pull bar to hips with lats' },
+      { name: 'One arm hang', sets: '4×10s ea', rest: '2min', cue: 'Active shoulder — never passive hang' },
+    ],
+  },
+  legs: {
+    beginner: [
+      { name: 'Bodyweight squats', sets: '3×20', rest: '60s', cue: 'Below parallel — don\'t stop at 90°' },
+      { name: 'Reverse lunges', sets: '3×12ea', rest: '60s', cue: 'Knee hovers, doesn\'t crash to floor' },
+      { name: 'Glute bridges', sets: '3×15', rest: '60s', cue: '1 second hold at top — squeeze hard' },
+      { name: 'Calf raises', sets: '3×25', rest: '45s', cue: 'Full range — heel drops below step' },
+      { name: 'Wall sit', sets: '3×45s', rest: '90s', cue: 'Thighs parallel, back flat to wall' },
+    ],
+    intermediate: [
+      { name: 'Jump squats', sets: '4×12', rest: '90s', cue: 'Land soft — instant re-dip for next rep' },
+      { name: 'Bulgarian split squats', sets: '4×10ea', rest: '90s', cue: 'Back foot elevated — front foot works' },
+      { name: 'Single-leg glute bridge', sets: '3×15ea', rest: '60s', cue: 'Non-working leg up — no cheating' },
+      { name: 'Box jumps', sets: '4×8', rest: '90s', cue: 'Step down — never jump down' },
+      { name: 'Assisted pistol squats', sets: '3×8ea', rest: '2min', cue: 'Hold a pole or band for support' },
+    ],
+    advanced: [
+      { name: 'Pistol squats', sets: '4×8ea', rest: '2min', cue: 'Control the whole range — pause at bottom' },
+      { name: 'Shrimp squats', sets: '4×6ea', rest: '2min', cue: 'Back foot behind you — quad crush' },
+      { name: 'Depth jumps', sets: '4×6', rest: '2min', cue: 'Step off box, explode up instantly' },
+      { name: 'Nordic curls', sets: '3×6', rest: '3min', cue: 'Anchor feet — lower body slow and controlled' },
+      { name: 'Single leg calf raises (weighted)', sets: '4×20', rest: '60s', cue: 'Full range — slow and heavy' },
+    ],
+  },
+  full: {
+    beginner: [
+      { name: 'Push-ups', sets: '3×12', rest: '60s', cue: 'Straight line from head to heels' },
+      { name: 'Australian rows', sets: '3×12', rest: '60s', cue: 'Chest to bar, squeeze shoulder blades' },
+      { name: 'Bodyweight squats', sets: '3×20', rest: '60s', cue: 'Chest up, knees track over toes' },
+      { name: 'Plank', sets: '3×40s', rest: '60s', cue: 'Squeeze everything — glutes, abs, quads' },
+      { name: 'Mountain climbers', sets: '3×20', rest: '60s', cue: 'Hips stay flat — don\'t bounce them up' },
+      { name: 'Glute bridges', sets: '3×15', rest: '60s', cue: 'Drive hips up — pause and squeeze at top' },
+    ],
+    intermediate: [
+      { name: 'Pull-ups', sets: '4×8', rest: '90s', cue: 'Dead hang every rep — no kipping' },
+      { name: 'Push-ups', sets: '4×18', rest: '60s', cue: 'Explode up — slow 3s down' },
+      { name: 'Jump squats', sets: '3×12', rest: '90s', cue: 'Max height — absorb landing soft' },
+      { name: 'Dips', sets: '3×12', rest: '90s', cue: 'Slight forward lean — full range' },
+      { name: 'L-sit hold (parallettes)', sets: '3×20s', rest: '90s', cue: 'Legs straight, shoulders depressed' },
+      { name: 'Burpees', sets: '3×12', rest: '60s', cue: 'Full push-up at bottom — jump at top' },
+    ],
+    advanced: [
+      { name: 'Muscle up or negatives', sets: '4×5', rest: '3min', cue: 'King of upper body — full false grip' },
+      { name: 'Pistol squats', sets: '4×6ea', rest: '2min', cue: 'Controlled descent — don\'t fall into it' },
+      { name: 'Handstand push-ups', sets: '4×6', rest: '2min', cue: 'Wall support — head past hands at bottom' },
+      { name: 'Dragon flags', sets: '3×6', rest: '2min', cue: 'Rigid body — no bend at hips ever' },
+      { name: 'Front lever tuck', sets: '4×20s', rest: '2min', cue: 'Pull bar to hips hard — don\'t just hang' },
+      { name: 'Ring dips', sets: '3×10', rest: '2min', cue: 'Turn rings out at top — full lockout' },
+    ],
+  },
+};
+
+const aiInsights = {
+  strength: 'For max strength, prioritize 3–5 second negatives on every rep. Time under tension in the lowering phase recruits the most motor units and drives the biggest strength adaptations.',
+  muscle: 'For hypertrophy, keep rest periods at 60–75s and push close to failure on your last 2 sets. Volume is your friend — aim to add 1 rep or shorten rest by 5s each week.',
+  skills: 'Skill work must be done fresh — always train your target skill first in the session, before fatigue sets in. 15 minutes of quality skill practice beats an hour of tired practice.',
+  endurance: 'Circuit style is your tool — move between exercises with 15–20s transition only. Your cardiovascular system adapts when you deny it full recovery between sets.',
+};
+
+const progressions = {
+  beginner: 22,
+  intermediate: 55,
+  advanced: 85,
+};
+
+function generate() {
+  const placeholder = document.getElementById('placeholder');
+  const genEl = document.getElementById('generating');
+  const resultEl = document.getElementById('workout-result');
+
+  placeholder.style.display = 'none';
+  resultEl.classList.remove('visible');
+  genEl.classList.add('visible');
+
+  const statuses = ['Analyzing your profile...', 'Selecting optimal exercises...', 'Calculating volume & intensity...', 'Building your program...'];
+  let si = 0;
+  const statusEl = genEl.querySelector('.gen-status');
+  const statusInterval = setInterval(() => {
+    si = (si + 1) % statuses.length;
+    statusEl.textContent = statuses[si];
+  }, 500);
+
+  setTimeout(() => {
+    clearInterval(statusInterval);
+    genEl.classList.remove('visible');
+    buildWorkout();
+    resultEl.classList.add('visible');
+  }, 2000);
+}
+
+function buildWorkout() {
+  const { level, goal, time, focus } = state;
+  const exercises = workouts[focus][level];
+  const insight = aiInsights[goal];
+  const prog = progressions[level];
+  const badgeClass = `badge-level-${level}`;
+  const focusLabel = { push: 'Push day', pull: 'Pull day', legs: 'Leg day', full: 'Full body' }[focus];
+  const goalLabel = { strength: 'Strength focus', muscle: 'Hypertrophy focus', skills: 'Skill focus', endurance: 'Endurance focus' }[goal];
+
+  document.getElementById('workout-result').innerHTML = `
+    <div class="workout-header-bar">
+      <div>
+        <div class="workout-title-main">${focusLabel}</div>
+        <div class="workout-title-sub">${goalLabel} · ${time} min · ${exercises.length} exercises</div>
+      </div>
+      <div class="workout-badges">
+        <span class="badge ${badgeClass}">${level}</span>
+      </div>
+    </div>
+
+    <div class="week-tabs">
+      <button class="week-tab active" onclick="selectWeek(this,1)">Week 1</button>
+      <button class="week-tab" onclick="selectWeek(this,2)">Week 2</button>
+      <button class="week-tab" onclick="selectWeek(this,3)">Week 3</button>
+      <button class="week-tab" onclick="selectWeek(this,4)">Week 4</button>
+    </div>
+
+    <div style="margin-top: 16px;" class="exercise-list" id="ex-list">
+      ${exercises.map((ex, i) => `
+        <div class="ex-item">
+          <div class="ex-num">0${i + 1}</div>
+          <div>
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-cue">${ex.cue}</div>
+          </div>
+          <div class="ex-sets-info">
+            <div class="ex-sets-val">${ex.sets}</div>
+            <div class="ex-rest-val">${ex.rest} rest</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="progression-bar-wrap">
+      <div class="prog-label">Level progression — ${prog}% complete</div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="ai-insight-box">
+      <div class="ai-insight-label">AI coach insight</div>
+      <div class="ai-insight-text">${insight}</div>
+    </div>
+  `;
+
+  setTimeout(() => {
+    const fill = document.getElementById('prog-fill');
+    if (fill) fill.style.width = prog + '%';
+  }, 100);
+}
+
+function selectWeek(el, week) {
+  document.querySelectorAll('.week-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const { level, goal, focus } = state;
+  const exercises = workouts[focus][level];
+  const multipliers = [1, 1.1, 1.2, 1.15];
+  const m = multipliers[week - 1];
+  const list = document.getElementById('ex-list');
+  if (!list) return;
+  list.innerHTML = exercises.map((ex, i) => {
+    const parts = ex.sets.split('×');
+    let setsDisplay = ex.sets;
+    if (parts.length === 2) {
+      const reps = parseFloat(parts[1]);
+      setsDisplay = parts[0] + '×' + Math.round(reps * m);
+    }
+    return `
+      <div class="ex-item">
+        <div class="ex-num">0${i + 1}</div>
+        <div>
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-cue">${ex.cue}</div>
+        </div>
+        <div class="ex-sets-info">
+          <div class="ex-sets-val">${setsDisplay}</div>
+          <div class="ex-rest-val">${ex.rest} rest</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// SKILL TREE
+const skillTree = [
+  {
+    col: 'Push',
+    skills: [
+      { name: 'Push-up', level: 'Beginner', unlocked: true },
+      { name: 'Diamond push-up', level: 'Beginner', unlocked: true },
+      { name: 'Pike push-up', level: 'Beginner', unlocked: true },
+      { name: 'Archer push-up', level: 'Intermediate', unlocked: false },
+      { name: 'Planche lean', level: 'Advanced', unlocked: false },
+    ]
+  },
+  {
+    col: 'Pull',
+    skills: [
+      { name: 'Dead hang', level: 'Beginner', unlocked: true },
+      { name: 'Pull-up', level: 'Beginner', unlocked: true },
+      { name: 'Chin-up', level: 'Beginner', unlocked: true },
+      { name: 'Muscle up', level: 'Advanced', unlocked: false },
+      { name: 'Front lever', level: 'Elite', unlocked: false },
+    ]
+  },
+  {
+    col: 'Core',
+    skills: [
+      { name: 'Plank', level: 'Beginner', unlocked: true },
+      { name: 'L-sit', level: 'Intermediate', unlocked: false },
+      { name: 'Dragon flag', level: 'Advanced', unlocked: false },
+      { name: 'Ab wheel', level: 'Intermediate', unlocked: false },
+      { name: 'Human flag', level: 'Elite', unlocked: false },
+    ]
+  },
+  {
+    col: 'Legs',
+    skills: [
+      { name: 'Squat', level: 'Beginner', unlocked: true },
+      { name: 'Jump squat', level: 'Beginner', unlocked: true },
+      { name: 'Split squat', level: 'Intermediate', unlocked: false },
+      { name: 'Pistol squat', level: 'Advanced', unlocked: false },
+      { name: 'Shrimp squat', level: 'Elite', unlocked: false },
+    ]
+  },
+  {
+    col: 'Balance',
+    skills: [
+      { name: 'Crow pose', level: 'Beginner', unlocked: true },
+      { name: 'Headstand', level: 'Beginner', unlocked: true },
+      { name: 'Handstand (wall)', level: 'Intermediate', unlocked: false },
+      { name: 'Freestanding HS', level: 'Advanced', unlocked: false },
+      { name: 'HS push-up', level: 'Elite', unlocked: false },
+    ]
+  }
+];
+
+function buildSkillTree() {
+  const grid = document.getElementById('skills-grid');
+  grid.innerHTML = skillTree.map(col => `
+    <div class="skill-col">
+      <div class="skill-col-label">${col.col}</div>
+      ${col.skills.map(s => `
+        <div class="skill-node ${s.unlocked ? 'unlocked' : 'locked'}" onclick="${s.unlocked ? '' : 'void(0)'}">
+          <div class="skill-dot"></div>
+          <div class="skill-node-name">${s.name}</div>
+          <div class="skill-node-level">${s.level}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+buildSkillTree();
+</script>
+</body>
+</html>
